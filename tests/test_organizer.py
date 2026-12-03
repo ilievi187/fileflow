@@ -27,6 +27,20 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(classify("access.log"), "Logs")
         self.assertEqual(classify("boot.log"), "Logs")
 
+    def test_log_hints_match_words_not_substrings(self):
+        self.assertEqual(classify("catalog.txt"), "Documents")
+        for name in (
+            "errorlog.txt",
+            "debuglog.txt",
+            "accesslog.txt",
+            "syslog.txt",
+            "application-LOGS2.txt",
+            "error_log.txt",
+            "access.log",
+            "boot.log",
+        ):
+            self.assertEqual(classify(name), "Logs", name)
+
     def test_normal_documents_stay_documents(self):
         self.assertEqual(classify("report.txt"), "Documents")
         self.assertEqual(classify("notes.md"), "Documents")
