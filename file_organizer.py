@@ -88,10 +88,11 @@ CATEGORIES = [
 
 LOG_EXTS = {"log", "out", "trace", "syslog", "journal", "lgi", "esl"}
 LOG_HINT_EXTS = {"txt", "csv", "tsv", "dat", "out"}
-LOG_NAME_HINTS = (
-    "log", "err", "error", "debug", "trace", "stacktrace", "crash", "boot",
-    "access", "audit", "kern", "daemon",
-)
+LOG_NAME_HINTS = {
+    "log", "logs", "syslog", "err", "error", "errors", "debug", "trace", "traces",
+    "stacktrace", "stacktraces", "crash", "crashes", "boot", "access", "audit",
+    "kern", "daemon", "errorlog", "debuglog", "accesslog",
+}
 
 PROJECTS_DIR = "Projects"
 DUPLICATES_DIR = "Duplicates"
@@ -99,14 +100,17 @@ DUPLICATES_DIR = "Duplicates"
 
 def classify(name: str) -> str:
     """Return the category for a filename based on extension + name heuristics."""
-    ext = name.rpartition(".")[2].lower() if "." in name else ""
-    low = name.lower()
+    stem, separator, ext = name.lower().rpartition(".")
+    if not separator:
+        return "Other"
 
     # logs win over the generic document/data tables
     if ext in LOG_EXTS:
         return "Logs"
-    if ext in LOG_HINT_EXTS and any(hint in low for hint in LOG_NAME_HINTS):
-        return "Logs"
+    if ext in LOG_HINT_EXTS:
+        words = re.split(r"[\W\d_]+", stem)
+        if LOG_NAME_HINTS.intersection(words):
+            return "Logs"
 
     if ext:
         for category, extensions in EXT.items():
